@@ -9,6 +9,13 @@ class Progreso(c: Context, private val todas: List<Tarjeta>) {
     val porId = todas.associateBy { it.id }
     val total get() = todas.size
 
+    init {
+        // El contenido cambió por completo: se empieza el día de nuevo, sin perder puntos ni racha
+        if (p.getInt("contenido", 1) < CONTENIDO)
+            p.edit().putInt("contenido", CONTENIDO).remove("diaPlan").remove("plan").remove("temas").remove("meta").apply()
+    }
+    private companion object { const val CONTENIDO = 2 }
+
     fun hoy(): Long = LocalDate.now().toEpochDay()
     private fun lista(k: String) = (p.getString(k, "") ?: "").split(",").filter { it.isNotEmpty() }
     private fun poner(k: String, l: Collection<String>) = p.edit().putString(k, l.joinToString(",")).apply()
@@ -36,10 +43,10 @@ class Progreso(c: Context, private val todas: List<Tarjeta>) {
     fun aprendidas(t: Tema? = null) = vistas.count { (t == null || porId.getValue(it).tema == t) && (repaso(it)?.nivel ?: 0) >= 3 }
 
     var puntos: Int get() = p.getInt("puntos", 0); set(v) = p.edit().putInt("puntos", v).apply()
-    var meta: Int get() = p.getInt("meta", 10); set(v) = p.edit().putInt("meta", v).apply()
+    var meta: Int get() = p.getInt("meta", 6); set(v) = p.edit().putInt("meta", v).apply()
     var vozSola: Boolean get() = p.getBoolean("voz", false); set(v) = p.edit().putBoolean("voz", v).apply()
     var temas: Set<Tema>
-        get() = lista("temas").map { Tema.de(it) }.toSet().ifEmpty { Tema.values().toSet() }
+        get() = lista("temas").mapNotNull { Tema.de(it) }.toSet().ifEmpty { Tema.values().toSet() }
         set(v) = poner("temas", v.map { it.letra })
 
     /** La racha sigue viva si el último día completo fue hoy o ayer. */
@@ -49,6 +56,26 @@ class Progreso(c: Context, private val todas: List<Tarjeta>) {
         if (u == h) return false
         p.edit().putInt("racha", if (u == h - 1) p.getInt("racha", 0) + 1 else 1).putLong("ultimo", h).apply()
         return true
+    }
+
+    // ---- Misiones: lo que se propuso poner en práctica ----
+    private fun conDia() = lista("misiones").map { it.split("@") }.filter { it.size == 2 && it[0] in porId }
+    val misiones: List<String> get() = conDia().map { it[0] }
+    val hechas: Int get() = p.getInt("hechas", 0)
+    /** La más antigua que se propuso antes de hoy. */
+    private fun misionAnterior() = conDia().filter { it[1].toLong() < hoy() }.minByOrNull { it[1].toLong() }?.get(0)
+    fun alternarMision(id: String): Boolean {
+        val l = lista("misiones").toMutableList()
+        val esta = l.removeAll { it.startsWith("$id@") }
+        if (!esta) l.add("$id@${hoy()}")
+        poner("misiones", l)
+        return !esta
+    }
+    fun cumplirMision(id: String) {
+        if (id !in misiones) return
+        alternarMision(id)
+        p.edit().putInt("hechas", hechas + 1).apply()
+        puntos += 10
     }
 
     // ---- El plan de hoy ----
@@ -71,23 +98,24 @@ class Progreso(c: Context, private val todas: List<Tarjeta>) {
             if (plan.isNotEmpty()) return false
         }
         p.edit().putLong("diaPlan", h).putInt("pos", 0).putString("destapadas", "").putString("respuestas", "").apply()
-        guardarPlan(Plan.armar(Plan.elegir(todas, temas, vistas, emptySet(), meta), pendientes(meta / 2)))
+        val inicio = listOfNotNull(misionAnterior()?.let { Pagina('M', it) })
+        guardarPlan(inicio + Plan.armar(Plan.elegir(todas, temas, vistas, emptySet(), meta), pendientes(meta / 2)))
         return true
     }
 
-    /** Agrega cinco tarjetas más al terminar. */
+    /** Agrega tres tarjetas más al terminar. */
     fun otraRonda() {
         val antes = plan.dropLast(1)
-        val fuera = antes.map { it.id }.toSet()
-        val datos = Plan.elegir(todas, temas, vistas, fuera, 5).ifEmpty { Plan.elegir(todas, temas, vistas, emptySet(), 5) }
-        guardarPlan(antes + Plan.armar(datos, pendientes(2).filter { it !in fuera }))
+        val fuera = antes.filter { it.tipo != 'M' }.map { it.id }.toSet()
+        val datos = Plan.elegir(todas, temas, vistas, fuera, 3).ifEmpty { Plan.elegir(todas, temas, vistas, emptySet(), 3) }
+        guardarPlan(antes + Plan.armar(datos, pendientes(1).filter { it !in fuera }))
     }
 
     /** Al cambiar temas o meta, conserva lo que ya pasó y rehace el resto. */
     fun rehacerResto() {
         val hasta = maxOf(posicion, lista("respuestas").maxOfOrNull { it.substringBefore("=").toInt() } ?: 0)
         val antes = plan.take(hasta + 1).filter { it.tipo != 'F' }
-        val fuera = antes.map { it.id }.toSet()
+        val fuera = antes.filter { it.tipo != 'M' }.map { it.id }.toSet()
         val faltan = meta - antes.count { it.tipo == 'D' }
         val datos = if (faltan > 0) Plan.elegir(todas, temas, vistas, fuera, faltan) else emptyList()
         guardarPlan(antes + Plan.armar(datos, pendientes(meta / 2).filter { it !in fuera }))
@@ -99,7 +127,7 @@ class Progreso(c: Context, private val todas: List<Tarjeta>) {
         poner("destapadas", destapadasHoy + id)
         poner("vistas", vistas.filter { it != id } + id)
         if (repaso(id) == null) ponerRepaso(id, Plan.trasFallo(hoy()))
-        puntos += 1
+        puntos += 2
         return true
     }
 

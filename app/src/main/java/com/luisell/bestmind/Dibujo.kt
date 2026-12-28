@@ -44,7 +44,7 @@ fun View.alTocar(accion: () -> Unit) {
 
 /** Fondo vivo: cada tema tiene su propio dibujo. Solo se mueve en la página que se está viendo. */
 class Fondo(c: Context) : View(c) {
-    var tema = Tema.PSICOLOGIA
+    var tema = Tema.MEMORIA
         set(v) { field = v; preparar(); invalidate() }
     /** Altura donde empieza el texto. */
     var textoDesde = 0f
@@ -72,7 +72,7 @@ class Fondo(c: Context) : View(c) {
     private fun preparar() {
         if (width == 0) return
         base.shader = LinearGradient(0f, 0f, 0f, height.toFloat(), tema.arriba, tema.abajo, Shader.TileMode.CLAMP)
-        sombra.shader = LinearGradient(0f, 0f, 0f, dp(110f), conAlfa(tema.abajo, 0), conAlfa(tema.abajo, 205), Shader.TileMode.CLAMP)
+        sombra.shader = LinearGradient(0f, 0f, 0f, dp(110f), conAlfa(tema.abajo, 0), conAlfa(tema.abajo, 225), Shader.TileMode.CLAMP)
         luz.shader = RadialGradient(0f, 0f, 1f, conAlfa(tema.acento, 58), conAlfa(tema.acento, 0), Shader.TileMode.CLAMP)
     }
 
@@ -89,10 +89,11 @@ class Fondo(c: Context) : View(c) {
         val alto = h - dp(64f)
         cv.save(); cv.translate(0f, dp(64f))
         when (tema) {
-            Tema.PSICOLOGIA -> neuronas(cv, w, alto)
+            Tema.MEMORIA -> neuronas(cv, w, alto)
             Tema.VOCABULARIO -> letras(cv, w, alto)
-            Tema.TECNOLOGIA -> circuitos(cv, w, alto)
-            Tema.DINERO -> barras(cv, w, alto)
+            Tema.LECTURA -> paginas(cv, w, alto)
+            Tema.ENGANOS -> anzuelos(cv, w, alto)
+            Tema.RESPETO -> montanas(cv, w, alto)
         }
         cv.restore()
         if (textoDesde > 0) {
@@ -145,41 +146,59 @@ class Fondo(c: Context) : View(c) {
         }
     }
 
-    private fun circuitos(cv: Canvas, w: Float, h: Float) {
-        for (i in 0 until 9) {
-            val x0 = w * (0.07f + i * 0.108f)
-            val y0 = h * 0.02f; val y1 = h * (0.16f + 0.14f * rnd[i + 10]); val d = w * 0.1f * (if (rnd[i + 30] > 0.5f) 1 else -1)
-            val y2 = y1 + abs(d); val y3 = y2 + h * (0.05f + 0.12f * rnd[i + 50])
-            camino.rewind(); camino.moveTo(x0, y0); camino.lineTo(x0, y1); camino.lineTo(x0 + d, y2); camino.lineTo(x0 + d, y3)
-            trazo.strokeWidth = dp(1.4f); trazo.color = conAlfa(tema.acento, 62)
-            cv.drawPath(camino, trazo)
-            trazo.color = conAlfa(tema.acento, 150); cv.drawCircle(x0 + d, y3 + dp(4f), dp(4f), trazo)
-            val k = (t * (0.22f + 0.16f * rnd[i + 70]) + rnd[i]) % 1f
-            val l1 = y1 - y0; val l2 = abs(d) * 1.4142f; val l3 = y3 - y2; val s = k * (l1 + l2 + l3)
-            val px: Float; val py: Float
-            if (s < l1) { px = x0; py = y0 + s }
-            else if (s < l1 + l2) { val q = (s - l1) / l2; px = x0 + d * q; py = y1 + abs(d) * q }
-            else { px = x0 + d; py = y2 + (s - l1 - l2) }
-            lleno.color = conAlfa(tema.acento, 70); cv.drawCircle(px, py, dp(7f), lleno)
-            lleno.color = CREMA; cv.drawCircle(px, py, dp(2.4f), lleno)
+    /** Hojas que flotan, con una línea que se va subrayando. */
+    private fun paginas(cv: Canvas, w: Float, h: Float) {
+        for (n in 0 until 3) {
+            val an = w * (0.40f - n * 0.03f); val al = an * 1.32f
+            val x = w * floatArrayOf(0.27f, 0.72f, 0.45f)[n]; val y = h * floatArrayOf(0.17f, 0.25f, 0.42f)[n] + dp(8f) * sin(t * 0.7f + n * 2)
+            cv.save(); cv.rotate(floatArrayOf(-9f, 8f, -3f)[n] + 2.5f * sin(t * 0.45f + n), x, y)
+            lleno.color = conAlfa(tema.acento, 26); cv.drawRoundRect(x - an / 2, y - al / 2, x + an / 2, y + al / 2, dp(8f), dp(8f), lleno)
+            trazo.strokeWidth = dp(1.2f); trazo.color = conAlfa(tema.acento, 90); cv.drawRoundRect(x - an / 2, y - al / 2, x + an / 2, y + al / 2, dp(8f), dp(8f), trazo)
+            val filas = 8; val paso = al * 0.78f / filas; val izq = x - an * 0.38f
+            val avance = (t * 0.55f + n * 2.6f) % filas; val activa = avance.toInt()
+            for (f in 0 until filas) {
+                val yy = y - al * 0.36f + f * paso; val largo = an * (0.5f + 0.26f * rnd[n * 10 + f])
+                trazo.strokeWidth = dp(3f); trazo.color = conAlfa(tema.acento, 60); cv.drawLine(izq, yy, izq + largo, yy, trazo)
+                if (f == activa) { trazo.color = conAlfa(CREMA, 215); cv.drawLine(izq, yy, izq + largo * (avance - activa), yy, trazo) }
+            }
+            cv.restore()
         }
     }
 
-    private fun barras(cv: Canvas, w: Float, h: Float) {
-        val n = 9; val piso = h * 0.46f; val paso = w * 0.88f / n
-        camino.rewind()
-        for (i in 0 until n) {
-            val alto = h * (0.045f + 0.27f * (i / (n - 1f)).pow(1.8f)) * (1 + 0.05f * sin(t * 1.1f + i * 0.8f))
-            val x = w * 0.06f + i * paso
-            lleno.color = conAlfa(tema.acento, 26 + i * 8)
-            cv.drawRoundRect(x + paso * 0.16f, piso - alto, x + paso * 0.84f, piso, dp(5f), dp(5f), lleno)
-            val cx = x + paso / 2; val cy = piso - alto - dp(16f)
-            if (i == 0) camino.moveTo(cx, cy) else camino.lineTo(cx, cy)
-            if (i == n - 1) { lleno.color = conAlfa(tema.acento, 80); cv.drawCircle(cx, cy, dp(9f + 3f * sin(t * 2.4f)), lleno); lleno.color = CREMA; cv.drawCircle(cx, cy, dp(3.5f), lleno) }
+    /** Anzuelos que cuelgan y se balancean, cada uno con su cebo brillante. */
+    private fun anzuelos(cv: Canvas, w: Float, h: Float) {
+        for (i in 0 until 6) {
+            val x = w * (0.1f + i * 0.16f); val largo = h * (0.12f + 0.27f * rnd[i + 11]); val r = dp(9f + 5f * rnd[i + 31])
+            cv.save(); cv.rotate(5f * sin(t * (0.7f + 0.3f * rnd[i]) + i * 1.9f), x, -dp(70f))
+            trazo.strokeWidth = dp(1.2f); trazo.color = conAlfa(tema.acento, 75); cv.drawLine(x, -dp(70f), x, largo, trazo)
+            trazo.strokeWidth = dp(2.6f); trazo.color = conAlfa(tema.acento, 185)
+            camino.rewind(); camino.moveTo(x, largo); camino.lineTo(x, largo + r * 2)
+            camino.arcTo(x - r * 2, largo + r, x, largo + r * 3, 0f, 180f, false)
+            camino.lineTo(x - r * 2 + r * 0.7f, largo + r * 2.1f)
+            cv.drawPath(camino, trazo)
+            val brillo = 0.5f + 0.5f * sin(t * 2.2f + i * 1.3f)
+            lleno.color = conAlfa(tema.acento, (50 + 60 * brillo).toInt()); cv.drawCircle(x - r, largo + r * 3, r * (0.6f + 0.35f * brillo), lleno)
+            lleno.color = conAlfa(CREMA, 235); cv.drawCircle(x - r, largo + r * 3, dp(3f), lleno)
+            cv.restore()
         }
-        trazo.strokeWidth = dp(2.2f); trazo.color = conAlfa(tema.acento, 190)
-        cv.drawPath(camino, trazo)
     }
+
+    /** Montañas en capas con el sol que sube. */
+    private fun montanas(cv: Canvas, w: Float, h: Float) {
+        val sx = w * 0.66f; val sy = h * 0.15f + dp(6f) * sin(t * 0.5f)
+        for (k in 3 downTo 1) { lleno.color = conAlfa(tema.acento, 22); cv.drawCircle(sx, sy, dp(26f + k * 15f + 4f * sin(t * 1.2f + k)), lleno) }
+        lleno.color = conAlfa(CREMA, 220); cv.drawCircle(sx, sy, dp(25f), lleno)
+        for (capa in 0 until 3) {
+            val base = h * (0.27f + capa * 0.075f); val alto = h * (0.13f - capa * 0.02f); val corre = dp(5f) * sin(t * 0.3f + capa * 2)
+            camino.rewind(); camino.moveTo(-dp(20f), h)
+            for (i in 0..8) camino.lineTo(w * (i / 8f * 1.1f - 0.05f) + corre, base - (if ((i + capa) % 2 == 0) alto * (0.45f + 0.55f * rnd[capa * 9 + i + 90]) else 0f))
+            camino.lineTo(w + dp(20f), h); camino.close()
+            // Cada capa tapa a la de atrás con un verde más oscuro
+            lleno.color = mezclar(tema.arriba, tema.acento, 0.34f - capa * 0.11f); cv.drawPath(camino, lleno)
+        }
+    }
+    private fun mezclar(a: Int, b: Int, f: Float) = Color.rgb(
+        (Color.red(a) + (Color.red(b) - Color.red(a)) * f).toInt(), (Color.green(a) + (Color.green(b) - Color.green(a)) * f).toInt(), (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * f).toInt())
 }
 
 /** Muestra el texto palabra por palabra. */

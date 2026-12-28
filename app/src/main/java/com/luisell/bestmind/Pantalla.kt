@@ -104,30 +104,34 @@ class Pantalla(private val c: Context, override val progreso: Progreso) : Anfitr
         puntos.animate().cancel(); puntos.pivotX = 0f; puntos.scaleX = 1.35f; puntos.scaleY = 1.35f
         puntos.animate().scaleX(1f).scaleY(1f).setDuration(500).setInterpolator(REBOTE).start()
     }
-    override fun cincoMas() { val p = progreso.plan.size - 1; progreso.otraRonda(); progreso.posicion = p; recargar(p) }
+    override fun tresMas() { val p = progreso.plan.size - 1; progreso.otraRonda(); progreso.posicion = p; recargar(p) }
 
     // ---------------- Paneles ----------------
     private fun hoja(titulo: String, color: Int, llenar: (LinearLayout) -> Unit) {
         voz.callar()
         var h: Hoja? = null
         h = Hoja(raiz, titulo, color, margenAbajo, margenArriba + raiz.dp(40), llenar) {
-            hojas.remove(h); adaptador.cada { (it as? PaginaDato)?.pintarGuardar() }; encender()
+            hojas.remove(h); adaptador.cada { (it as? PaginaDato)?.run { pintarGuardar(); pintarMision() } }; encender()
         }
         hojas.add(h); encender()
     }
 
-    override fun masProfundo(t: Tarjeta) = hoja("Un poco más", mezcla(t.tema)) { l ->
+    override fun masProfundo(t: Tarjeta) = hoja("Por qué funciona", mezcla(t.tema)) { l ->
         l.sumar(texto(c, t.mas, 18f).apply { setLineSpacing(0f, 1.38f) }, arriba = 6)
-        l.sumar(texto(c, "Fuente", 13f, t.tema.acento, MEDIA), arriba = 22)
+        l.sumar(texto(c, "Para seguir leyendo", 13f, t.tema.acento, MEDIA), arriba = 22)
         l.sumar(texto(c, t.fuente, 15f, 0xCCFFF6EC.toInt()), arriba = 2)
     }
     private fun mezcla(t: Tema) = Color.rgb((Color.red(t.arriba) * 2 + Color.red(t.abajo)) / 4, (Color.green(t.arriba) * 2 + Color.green(t.abajo)) / 4, (Color.blue(t.arriba) * 2 + Color.blue(t.abajo)) / 4)
 
     private fun abrirTarjeta(t: Tarjeta) = hoja(t.tema.nombre, mezcla(t.tema)) { l ->
         l.sumar(texto(c, t.gancho, 24f, CREMA, SERIF), arriba = 4)
-        l.sumar(texto(c, t.respuesta, 18f).apply { setLineSpacing(0f, 1.3f) }, arriba = 14)
-        l.sumar(texto(c, t.mas, 16.5f, 0xE0FFF6EC.toInt()).apply { setLineSpacing(0f, 1.35f) }, arriba = 16)
-        l.sumar(texto(c, "Fuente: ${t.fuente}", 14f, t.tema.acento), arriba = 18)
+        for ((n, x) in listOf("El truco" to t.truco, "En la vida real" to t.ejemplo, "Hazlo hoy" to t.hoy)) {
+            l.sumar(texto(c, n, 14f, t.tema.acento, MEDIA), arriba = 18)
+            l.sumar(texto(c, x, 17.5f).apply { setLineSpacing(0f, 1.3f) }, arriba = 3)
+        }
+        l.sumar(texto(c, "Por qué funciona", 14f, t.tema.acento, MEDIA), arriba = 18)
+        l.sumar(texto(c, t.mas, 16.5f, 0xE0FFF6EC.toInt()).apply { setLineSpacing(0f, 1.35f) }, arriba = 3)
+        l.sumar(texto(c, "Para seguir leyendo: ${t.fuente}", 14f, t.tema.acento), arriba = 18)
         val q = texto(c, if (progreso.guardada(t.id)) "Quitar de guardadas" else "Guardar", 16f, CREMA, MEDIA).apply { gravity = Gravity.CENTER; minHeight = dp(52); isClickable = true; fondo(0x24FFFFFF, 18f) }
         q.alTocar { q.text = if (progreso.alternarGuardada(t.id)) "Quitar de guardadas" else "Guardar" }
         l.sumar(q, arriba = 22)
@@ -137,11 +141,30 @@ class Pantalla(private val c: Context, override val progreso: Progreso) : Anfitr
         fun titulo(t: String) = l.sumar(texto(c, t, 17f, CREMA, SERIF), arriba = 28)
         val gris = 0xB3FFF6EC.toInt()
 
-        l.sumar(texto(c, "Has visto ${progreso.vistas.size} de ${progreso.total} ideas y dominas ${progreso.aprendidas()}. Una idea se domina al acertarla tres veces en días distintos.", 15.5f, gris), arriba = 4)
+        l.sumar(texto(c, "Mis misiones", 17f, CREMA, SERIF), arriba = 4)
+        val cuenta = texto(c, "", 15f, gris); l.sumar(cuenta, arriba = 4)
+        val m = progreso.misiones
+        fun contar() { cuenta.text = (if (progreso.misiones.isEmpty()) "No tienes misiones pendientes. Toca \"Lo voy a hacer\" al final de una tarjeta. " else "Lo que te propusiste practicar. ") + "Cumplidas: ${progreso.hechas}." }
+        contar()
+        m.forEach { id ->
+            val t = progreso.porId.getValue(id)
+            val f = LinearLayout(c).apply { gravity = Gravity.CENTER_VERTICAL; fondo(conAlfa(t.tema.acento, 36), 16f); setPadding(dp(16), dp(10), dp(10), dp(10)) }
+            f.addView(texto(c, t.hoy, 15f), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            val b = texto(c, "Hecho", 14.5f, t.tema.abajo, MEDIA).apply { gravity = Gravity.CENTER; minHeight = dp(48); setPadding(dp(14), 0, dp(14), 0); isClickable = true; fondo(t.tema.acento, 14f) }
+            b.alTocar {
+                progreso.cumplirMision(id); acierto(b, t.tema.acento); refrescar(); contar()
+                b.isClickable = false; b.text = "+10"; f.animate().alpha(0.45f).setDuration(400).start()
+            }
+            f.addView(b, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = raiz.dp(12) })
+            l.sumar(f, arriba = 8)
+        }
+
+        titulo("Mi avance")
+        l.sumar(texto(c, "Has visto ${progreso.vistas.size} de ${progreso.total} trucos y dominas ${progreso.aprendidas()}. Un truco se domina al acertar su reto tres veces.", 15.5f, gris), arriba = 4)
         for (t in Tema.values()) {
             val tot = progreso.porId.values.count { it.tema == t }; val v = progreso.vistas.count { progreso.porId.getValue(it).tema == t }
             val f = LinearLayout(c).apply { gravity = Gravity.CENTER_VERTICAL }
-            f.addView(texto(c, t.nombre, 15f), LinearLayout.LayoutParams(raiz.dp(112), WRAP_CONTENT))
+            f.addView(texto(c, t.nombre, 15f), LinearLayout.LayoutParams(raiz.dp(148), WRAP_CONTENT))
             val barra = LinearLayout(c).apply { fondo(0x24FFFFFF, 5f); clipToOutline = true }
             barra.addView(View(c).apply { fondo(t.acento, 5f) }, LinearLayout.LayoutParams(0, MATCH_PARENT, v.toFloat()))
             barra.addView(View(c), LinearLayout.LayoutParams(0, MATCH_PARENT, (tot - v).toFloat()))
@@ -176,7 +199,7 @@ class Pantalla(private val c: Context, override val progreso: Progreso) : Anfitr
         }
 
         titulo("Tarjetas por día")
-        val fm = LinearLayout(c); val ops = listOf(5, 10, 15, 20); val vs = ops.map { ficha("$it") }
+        val fm = LinearLayout(c); val ops = listOf(4, 6, 8, 10); val vs = ops.map { ficha("$it") }
         fun pintarMeta() = vs.forEachIndexed { i, v -> val si = progreso.meta == ops[i]; v.fondo(if (si) CREMA else 0x1FFFFFFF, 16f); v.setTextColor(if (si) 0xFF241019.toInt() else CREMA) }
         pintarMeta()
         vs.forEachIndexed { i, v ->
@@ -192,7 +215,7 @@ class Pantalla(private val c: Context, override val progreso: Progreso) : Anfitr
         l.sumar(vz, arriba = 8)
 
         titulo("Cómo funciona")
-        l.sumar(texto(c, "1. Desliza hacia arriba para pasar de tarjeta.\n2. Piensa tu respuesta y toca para descubrirla.\n3. Los retos te preguntan lo que ya viste. Si fallas, la idea vuelve mañana. Si aciertas, vuelve cada vez más tarde.\n4. Al llegar al final sumas un día a tu racha.", 15.5f, gris).apply { setLineSpacing(0f, 1.35f) }, arriba = 6)
+        l.sumar(texto(c, "1. Lee la situación y toca para ver el truco, un ejemplo y qué hacer hoy. Para volver un paso, toca a la izquierda.\n2. Si lo vas a practicar, toca \"Lo voy a hacer\". Al día siguiente te pregunto si lo hiciste.\n3. Desliza hacia arriba para pasar a la siguiente tarjeta.\n4. Los retos te ponen en una situación. Si fallas, vuelve mañana. Si aciertas, vuelve cada vez más tarde.\n5. Al llegar al final sumas un día a tu racha.", 15.5f, gris).apply { setLineSpacing(0f, 1.35f) }, arriba = 6)
         l.sumar(texto(c, "Developer: Luisell Peña Rodríguez", 13f, 0x80FFF6EC.toInt()), arriba = 26)
     }
     private fun ficha(n: String) = texto(c, n, 15.5f, CREMA, MEDIA).apply { gravity = Gravity.CENTER; minHeight = dp(50); setPadding(dp(8), dp(8), dp(8), dp(8)); isClickable = true }
@@ -216,6 +239,7 @@ class Pantalla(private val c: Context, override val progreso: Progreso) : Anfitr
             val pg = progreso.plan[i]
             val v = when (pg.tipo) {
                 'D' -> PaginaDato(h.marco.context, this@Pantalla, progreso.porId.getValue(pg.id))
+                'M' -> PaginaMision(h.marco.context, this@Pantalla, progreso.porId.getValue(pg.id))
                 'R' -> PaginaReto(h.marco.context, this@Pantalla, progreso.porId.getValue(pg.id), i)
                 else -> PaginaFinal(h.marco.context, this@Pantalla)
             }

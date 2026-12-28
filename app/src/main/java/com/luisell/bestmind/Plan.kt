@@ -13,8 +13,7 @@ object Plan {
     }
     fun trasFallo(hoy: Long) = Repaso(0, hoy + 1)
 
-    /** Psicología sale el doble que los demás temas porque es el favorito. */
-    private val ORDEN = listOf(Tema.PSICOLOGIA, Tema.VOCABULARIO, Tema.PSICOLOGIA, Tema.TECNOLOGIA, Tema.DINERO)
+    private val ORDEN = Tema.values()
 
     /** Elige [n] tarjetas: primero las nuevas; si se acaban, las que hace más tiempo no salen. */
     fun elegir(todas: List<Tarjeta>, temas: Set<Tema>, vistas: List<String>, fuera: Set<String>, n: Int): List<Tarjeta> {
@@ -42,11 +41,8 @@ object Plan {
         datos.forEachIndexed { i, t ->
             out.add(Pagina('D', t.id))
             val k = i + 1
-            if (k % 5 == 3) cola.removeFirstOrNull()?.let { out.add(Pagina('R', it)) }
-            if (k % 5 == 0) {
-                out.add(Pagina('R', datos[i - 3].id))
-                cola.removeFirstOrNull()?.let { out.add(Pagina('R', it)) }
-            }
+            if (k % 3 == 0) out.add(Pagina('R', datos[i - 2].id))
+            if (k % 2 == 0) cola.removeFirstOrNull()?.let { out.add(Pagina('R', it)) }
         }
         out.add(Pagina('F', "fin"))
         return out
