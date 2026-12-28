@@ -80,14 +80,14 @@ abstract class PaginaJuego(c: Context, a: Anfitrion, val pos: Int, val tema: Tem
 class PaginaRapida(c: Context, a: Anfitrion, pos: Int, val r: Rapida) : PaginaJuego(c, a, pos, r.tema) {
     private val barra = Tiempo(c, tema.acento)
     private val frase = TextoVivo(c).apply { typeface = SERIF; textSize = if (chica) 26f else 33f; setTextColor(CREMA); setLineSpacing(0f, 1.1f) }
-    private val orden = if (r.opciones[0].length < 9) (if (r.opciones[0] in listOf("Verdad", "Estafa")) listOf(0, 1) else listOf(1, 0)) else listOf(0, 1).shuffled(azar)
+    private val orden = r.orden(azar)
     private val botones = ArrayList<TextView>()
     private val reloj = Reloj(this, 9000, { barra.f = 1 - it }, { resolver(9, null) })
     init {
         caja.sumar(etiqueta(r.tipo, tema.acento), WRAP_CONTENT)
         frase.poner(r.frase); caja.sumar(frase, arriba = 14)
         caja.sumar(barra, h = dp(5), arriba = 20)
-        val corta = r.opciones.all { it.length < 9 }
+        val corta = r.corta
         val fila = LinearLayout(c).apply { orientation = if (corta) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL }
         orden.forEachIndexed { i, op ->
             val b = opcion(r.opciones[op], 64)

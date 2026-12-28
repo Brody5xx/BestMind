@@ -28,7 +28,7 @@ object Contenido {
 }
 
 /** Una página del feed: D = tarjeta, R = reto, M = misión pendiente, F = meta del día,
- *  C = chat, X = pregunta rápida, G = memoria, B = lectura relámpago, S = cofre. */
+ *  C = chat, X = pregunta rápida, G = memoria, B = lectura relámpago, S = cofre, V = invitación a duelo. */
 data class Pagina(val tipo: Char, val id: String) {
     override fun toString() = "$tipo:$id"
     companion object { fun de(s: String) = Pagina(s[0], s.substring(2)) }

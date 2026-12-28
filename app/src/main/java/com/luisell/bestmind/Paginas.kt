@@ -44,6 +44,9 @@ interface Anfitrion {
     fun acierto(desde: View, color: Int)
     fun refrescar()
     fun abrirEspacio()
+    fun duelo()
+    fun contrarreloj()
+    fun compartir(codigo: String, puntos: Int)
 }
 
 abstract class PaginaVista(c: Context, val a: Anfitrion) : FrameLayout(c) {

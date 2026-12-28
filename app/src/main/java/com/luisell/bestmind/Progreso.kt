@@ -46,7 +46,12 @@ class Progreso(c: Context, private val todas: List<Tarjeta>, val extra: Extra) {
     }
     fun aprendidas(t: Tema? = null) = vistas.count { (t == null || porId.getValue(it).tema == t) && (repaso(it)?.nivel ?: 0) >= 3 }
 
-    var puntos: Int get() = p.getInt("puntos", 0); set(v) = p.edit().putInt("puntos", v).apply()
+    /** Todo lo que suma puntos suma también para la liga de la semana. */
+    var puntos: Int get() = p.getInt("puntos", 0)
+        set(v) {
+            val liga = p.getInt("ligaPuntos", 0) + maxOf(0, v - puntos)
+            p.edit().putInt("puntos", v).putInt("ligaPuntos", liga).apply()
+        }
     var meta: Int get() = p.getInt("meta", 5); set(v) = p.edit().putInt("meta", v).apply()
     var vozSola: Boolean get() = p.getBoolean("voz", false); set(v) = p.edit().putBoolean("voz", v).apply()
     var temas: Set<Tema>
@@ -116,6 +121,61 @@ class Progreso(c: Context, private val todas: List<Tarjeta>, val extra: Extra) {
     }
     private val conocidos = porId.keys + extra.chats.map { it.id } + extra.rapidas.map { it.id } + extra.lecturas.map { it.id }
 
+    // ---- Competencia ----
+    val rivalActual: Int get() = p.getInt("rival", 0)
+    val duelosGanados: Int get() = p.getInt("duelosG", 0)
+    val duelosJugados: Int get() = p.getInt("duelosJ", 0)
+    val recordTiempo: Int get() = p.getInt("recordT", 0)
+    /** Últimas preguntas que salieron, para no repetirlas pronto. */
+    val usadas: Set<String> get() = lista("usadas").toSet()
+    fun marcarUsada(id: String) = poner("usadas", (lista("usadas") - id + id).takeLast(60))
+    fun sumar(n: Int): Int { puntos += n; return n }
+    fun cerrarDuelo(r: Rival, gano: Boolean): Int {
+        val primera = gano && r.num == rivalActual
+        val e = p.edit().putInt("duelosJ", duelosJugados + 1)
+        if (gano) e.putInt("duelosG", duelosGanados + 1)
+        if (primera) e.putInt("rival", minOf(r.num + 1, 9))
+        e.apply()
+        return sumar(if (!gano) 5 else 25 + 5 * r.num + if (primera) 25 else 0)
+    }
+    fun cerrarTiempo(n: Int): Int {
+        val record = n > recordTiempo
+        if (record) p.edit().putInt("recordT", n).apply()
+        return sumar(minOf(n / 10, 60) + if (record) 20 else 0)
+    }
+
+    /** Resultado de la semana pasada que todavía no ha visto. */
+    var ultimoCierre: CierreLiga? = null
+    val division: Int get() = p.getInt("division", 0)
+    val puntosLiga: Int get() = p.getInt("ligaPuntos", 0)
+    private fun ms(dia: Long) = LocalDate.ofEpochDay(dia).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+    /** Cierra la semana que terminó. Devuelve cómo quedó, si la jugó. */
+    fun revisarLiga(ahora: Long = System.currentTimeMillis()): CierreLiga? {
+        val s = Arena.semana(hoy()); val v = p.getLong("ligaSemana", -1)
+        if (v == s) return null
+        val antes = division; val mios = puntosLiga
+        var cierre: CierreLiga? = null
+        val e = p.edit().putLong("ligaSemana", s).putInt("ligaPuntos", 0)
+        if (v < 0) e.putLong("ligaDesde", ahora)      // la primera semana empieza el día en que llega
+        else {
+            e.putLong("ligaDesde", ms(Arena.lunes(s)))
+            if (mios > 0) {
+                val puesto = Arena.tabla(v, antes, 1f, porcion(v), mios).indexOfFirst { it.yo } + 1
+                val ahoraDiv = Arena.nuevaDivision(antes, puesto)
+                e.putInt("division", ahoraDiv); cierre = CierreLiga(puesto, antes, ahoraDiv); ultimoCierre = cierre
+            }
+        }
+        e.apply()
+        return cierre
+    }
+    private fun porcion(s: Long): Float { val f = ms(Arena.lunes(s + 1)); return ((f - p.getLong("ligaDesde", ms(Arena.lunes(s)))) / 604_800_000f).coerceIn(0.05f, 1f) }
+    fun tablaLiga(ahora: Long = System.currentTimeMillis()): List<Puesto> {
+        val s = p.getLong("ligaSemana", Arena.semana(hoy())); val ini = p.getLong("ligaDesde", ahora); val fin = ms(Arena.lunes(s + 1))
+        return Arena.tabla(s, division, (ahora - ini) / maxOf(1L, fin - ini).toFloat(), porcion(s), puntosLiga)
+    }
+    val puesto: Int get() = tablaLiga().indexOfFirst { it.yo } + 1
+    val diasLiga: Int get() = (Arena.lunes(Arena.semana(hoy()) + 1) - hoy()).toInt()
+
     // ---- Misiones: lo que se propuso poner en práctica ----
     private fun conDia() = lista("misiones").map { it.split("@") }.filter { it.size == 2 && it[0] in porId }
     val misiones: List<String> get() = conDia().map { it[0] }
@@ -152,7 +212,7 @@ class Progreso(c: Context, private val todas: List<Tarjeta>, val extra: Extra) {
     fun prepararHoy(): Boolean {
         val h = hoy()
         if (p.getLong("diaPlan", -1) == h) {
-            if (plan.isEmpty()) plan = lista("plan").map { Pagina.de(it) }.filter { it.tipo in "FGS" || it.id in conocidos }
+            if (plan.isEmpty()) plan = lista("plan").map { Pagina.de(it) }.filter { it.tipo in "FGSV" || it.id in conocidos }
             if (plan.isNotEmpty()) return false
         }
         p.edit().putLong("diaPlan", h).putInt("pos", 0).putString("destapadas", "").putString("respuestas", "").apply()

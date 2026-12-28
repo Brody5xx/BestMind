@@ -1,7 +1,13 @@
 package com.luisell.bestmind
 
 class Chat(val id: String, val tema: Tema, val nombre: String, val mensajes: List<String>, val opciones: List<String>, val bien: String, val mal: String, val leccion: String)
-class Rapida(val id: String, val tema: Tema, val tipo: String, val frase: String, val opciones: List<String>, val explica: String)
+class Rapida(val id: String, val tema: Tema, val tipo: String, val frase: String, val opciones: List<String>, val explica: String) {
+    private val fija get() = opciones.any { it == "Mentira" || it == "Estafa" }
+    /** Dos palabras cortas caben lado a lado. */
+    val corta get() = opciones.all { it.length < 9 }
+    /** Verdad y Estafa van siempre a la izquierda; lo demás se mezcla. */
+    fun orden(azar: java.util.Random) = if (fija) (if (opciones[0] in listOf("Verdad", "Estafa")) listOf(0, 1) else listOf(1, 0)) else listOf(0, 1).shuffled(azar)
+}
 class Lectura(val id: String, val tema: Tema, val titulo: String, val texto: String, val pregunta: String, val opciones: List<String>)
 class Frase(val id: String, val rareza: Int, val cuando: String, val texto: String) {
     val nombreRareza get() = when (rareza) { 1 -> "Común"; 2 -> "Rara"; else -> "Épica" }

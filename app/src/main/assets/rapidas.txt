@@ -31,3 +31,73 @@ x29|R|¿Qué suena más seguro?|Te interrumpen mientras hablas.|"Termino la idea
 x30|R|¿Qué suena más seguro?|Te dan las gracias por tu trabajo.|"Gracias, me alegra que sirviera"|"No fue nada, cualquiera lo hace"|Aceptar un elogio no es presumir. Rechazarlo te quita valor.
 x31|R|¿Qué suena más seguro?|No entendiste lo que te explicaron.|"¿Me lo explicas con un ejemplo?"|"Ajá, sí, entendido"|Preguntar a tiempo evita el error de después.
 x32|R|¿Qué suena más seguro?|Te piden una opinión.|"Yo haría esto, por dos razones"|"No sé, lo que ustedes digan"|Una opinión con razones vale, aunque no la elijan.
+x33|V|¿Cuál está bien escrita?|Cuando en el pasado existieron varios problemas.|Hubo problemas|Hubieron problemas|"Haber" para decir que algo existe va siempre en singular.
+x34|V|¿Cuál está bien escrita?|Cuando esperas que algo ocurra.|A ver si llega|Haber si llega|"A ver" es mirar o esperar. "Haber" es un verbo: "debe haber café".
+x35|V|¿Cuál está bien escrita?|Cuando deseas que exista algo.|Ojalá haya tiempo|Ojalá haiga tiempo|"Haiga" no se acepta en un texto formal. Siempre "haya".
+x36|V|¿Cuál está bien escrita?|Hablas de lo que tú le contaste.|Lo que dijiste|Lo que dijistes|En pasado, la forma de "tú" no lleva "s" al final: dijiste, hiciste, fuiste.
+x37|V|¿Cuál está bien escrita?|Cuentas algo que terminaste ayer.|Lo hice ayer|Lo hize ayer|Hacer cambia a "c" delante de e, i: hice, hiciste. Solo "hizo" lleva z.
+x38|V|¿Cuál está bien escrita?|Pides algo con educación.|Por favor|Porfavor|Son dos palabras separadas.
+x39|V|¿Cuál está bien escrita?|Aclaras lo que acabas de decir.|O sea|Osea|Se escribe separado. "Ósea", junto y con tilde, es de hueso.
+x40|V|¿Cuál está bien escrita?|Algo pasó sin avisar.|De repente|Derrepente|Son dos palabras, con una sola r.
+x41|V|¿Cuál está bien escrita?|Quién manejó el carro.|Él condujo|Él condució|Conducir, traducir y producir cambian: condujo, tradujo, produjo.
+x42|V|¿Cuál está bien escrita?|Extrañas a alguien.|Te echo de menos|Te hecho de menos|"Echo" viene de echar, sin h. "Hecho" viene de hacer.
+x43|V|¿Cuál está bien escrita?|Deseas que alguien asista.|Ojalá vaya mañana|Ojalá valla mañana|"Vaya" es de ir. Una "valla" es una cerca.
+x44|V|¿Cuál está bien escrita?|Cuentas cuántas cosas viste.|Había muchos cables|Habían muchos cables|Igual que "hubo": cuando dice que algo existe, va en singular.
+x45|V|¿Cuál está bien escrita?|Señalas un lugar.|Ahí está la llave|Ay está la llave|"Ahí" es un lugar, "hay" es que existe y "ay" es un quejido.
+x46|V|¿Cuál está bien escrita?|Alguien quedó contento con el resultado.|Lo satisfizo|Lo satisfació|Satisfacer se conjuga como hacer: hizo, satisfizo.
+x47|V|¿Qué significa?|Conciso|Breve y completo|Largo y detallado|Dice todo lo necesario con pocas palabras.
+x48|V|¿Qué significa?|Ameno|Agradable y entretenido|Serio y pesado|"Fue una charla amena": pasó rápido y gustó.
+x49|V|¿Qué significa?|Fehaciente|Que prueba sin dejar dudas|Que se hace muy rápido|"Una prueba fehaciente" es una que nadie discute.
+x50|V|¿Qué significa?|Dilucidar|Aclarar un asunto|Ocultar un asunto|Es poner luz sobre algo que no se entiende.
+x51|V|¿Qué significa?|Inherente|Que es parte natural de algo|Que se recibe de herencia|"El riesgo es inherente a este trabajo".
+x52|V|¿Qué significa?|Reticente|Que duda o desconfía|Que insiste mucho|"Se mostró reticente a firmar": no estaba convencido.
+x53|V|¿Qué significa?|Perspicaz|Que nota lo que otros no ven|Que se enoja con facilidad|Una persona perspicaz capta los detalles.
+x54|V|¿Qué significa?|Elocuente|Que habla y convence|Que habla sin sentido|Un discurso elocuente llega y mueve a la gente.
+x55|V|¿Qué significa?|Tácito|Que se entiende sin decirlo|Que se puede tocar|"Un acuerdo tácito": nadie lo dijo, todos lo saben.
+x56|V|¿Qué significa?|Ecuánime|Justo y sereno|Muy alegre|Quien es ecuánime juzga con calma y sin favoritos.
+x57|V|¿Qué significa?|Viable|Que se puede hacer|Que va de viaje|"El plan es viable": hay forma de lograrlo.
+x58|V|¿Qué significa?|Ambiguo|Que se entiende de varias formas|Que es muy viejo|Un mensaje ambiguo provoca errores. Sé concreto.
+x59|V|¿Qué significa?|Exhaustivo|Muy completo|Muy cansado|"Una revisión exhaustiva" no deja nada sin mirar.
+x60|V|¿Qué significa?|Prescindir|Dejar algo fuera|Dirigir una reunión|Quien dirige, preside. Quien no lo necesita, prescinde.
+x61|V|Dilo mejor|"Me enteré de que cambió la hora".|Me informaron del cambio de horario|Supe la cosa esa de la hora|Di quién hizo qué, sin "cosa".
+x62|V|Dilo mejor|"Eso está mal hecho".|Hay un detalle que corregir|Esto es un desastre|Señala el arreglo, no a la persona.
+x63|V|Dilo mejor|"¿Qué quieres?" a un cliente.|¿En qué puedo ayudarle?|Dígame rápido|Una pregunta amable baja la tensión desde el inicio.
+x64|V|Dilo mejor|"No es mi problema".|Lo comunico con la persona indicada|Eso no me toca|No lo resuelves tú, pero tampoco lo dejas solo.
+x65|V|Dilo mejor|"Lo voy a tratar de hacer".|Lo termino el jueves|Voy a ver si puedo|Una fecha da confianza. "Tratar" suena a que no.
+x66|V|Dilo mejor|"Se dañó otra vez".|La falla se repitió hoy a las diez|Eso nunca sirve|Con la hora y el hecho pueden encontrar la causa.
+x67|E|¿Estafa o normal?|"Su paquete está retenido. Pague 1,99 en este enlace".|Estafa|Normal|El cobro pequeño es para robarte la tarjeta. Entra tú a la página oficial.
+x68|E|¿Estafa o normal?|"Hola, ¿eres Laura? Ay, número equivocado. Pero pareces simpático".|Estafa|Normal|Muchos engaños de inversión empiezan con un número "equivocado".
+x69|E|¿Estafa o normal?|Tu banco te avisa en su app de un cargo que tú hiciste.|Normal|Estafa|Es un aviso de algo que reconoces, dentro de la app oficial.
+x70|E|¿Estafa o normal?|"Le transferí de más por error. ¿Me devuelve la diferencia?"|Estafa|Normal|El primer pago suele ser falso y luego desaparece. Habla con tu banco.
+x71|E|¿Estafa o normal?|"Alquilo el apartamento barato. Deposite antes de verlo".|Estafa|Normal|Nunca pagues por un lugar que no has visto.
+x72|E|¿Estafa o normal?|"Usted pidió cambiar su contraseña. Si no fue usted, ignore este correo".|Normal|Estafa|No pide datos ni te apura. Si dudas, entra tú a la página.
+x73|E|¿Estafa o normal?|Un famoso regala dinero si primero envías criptomonedas.|Estafa|Normal|Si tienes que enviar primero, no es un regalo.
+x74|E|¿Estafa o normal?|"No le cuente a nadie del banco sobre esta llamada".|Estafa|Normal|El secreto es la señal más clara: quieren que nadie te avise.
+x75|E|¿Verdad o mentira?|El número que sale en la pantalla prueba quién te llama.|Mentira|Verdad|Se puede falsificar. Cuelga y marca tú el número oficial.
+x76|E|¿Verdad o mentira?|Si una página tiene candado, es segura y honesta.|Mentira|Verdad|El candado protege la conexión, pero no dice quién está del otro lado.
+x77|E|¿Verdad o mentira?|Un código que llega a tu teléfono no se comparte con nadie.|Verdad|Mentira|Quien tiene ese código puede entrar a tu cuenta.
+x78|E|¿Verdad o mentira?|El precio tachado hace que el nuevo parezca más barato.|Verdad|Mentira|Se llama anclaje. Compara siempre en otra tienda.
+x79|E|¿Verdad o mentira?|Usar la misma clave en todo es más seguro porque no la olvidas.|Mentira|Verdad|Si roban una, tienen todas. Usa un gestor de contraseñas.
+x80|E|¿Verdad o mentira?|"Quedan solo 2" puede ser una táctica para apurarte.|Verdad|Mentira|A veces es cierto y a veces no. Decide como si quedaran cien.
+x81|R|¿Qué suena más seguro?|Llegas diez minutos tarde.|"Gracias por esperarme"|"Perdón, perdón, soy un desastre"|Agradecer reconoce al otro sin insultarte a ti. Discúlpate una vez.
+x82|R|¿Qué suena más seguro?|Te proponen algo y no estás seguro.|"Lo pienso y te digo mañana"|"Eh... bueno... supongo"|Pedir tiempo es mejor que un sí del que te arrepientes.
+x83|R|¿Qué suena más seguro?|Te presentas en un trabajo nuevo.|"Soy Leo, me encargo de las pruebas"|"Solo soy el nuevo, no sé mucho"|Di tu nombre y qué haces. No te bajes tú solo.
+x84|R|¿Qué suena más seguro?|Alguien te grita.|"Te escucho, pero sin gritos"|"¡A mí no me grites!", gritando|Pones el límite con el mismo tono que estás pidiendo.
+x85|R|¿Qué suena más seguro?|Un compañero se lleva el crédito de tu idea.|"Me alegra que gustara mi propuesta"|Quedarte callado y contarlo después|Lo aclaras en el momento, sin acusar a nadie.
+x86|R|¿Verdad o mentira?|Mirar a los ojos todo el tiempo sin parar genera confianza.|Mentira|Verdad|Fijo y sin pausa incomoda. Mira, desvía un poco y vuelve.
+x87|R|¿Verdad o mentira?|Preguntar es señal de que no sabes hacer tu trabajo.|Mentira|Verdad|Una buena pregunta a tiempo evita errores caros.
+x88|R|¿Verdad o mentira?|Recordar el nombre de alguien le hace sentir importante.|Verdad|Mentira|Úsalo al saludar y al despedirte.
+x89|R|¿Verdad o mentira?|Llegar a la hora es una forma de respeto.|Verdad|Mentira|Le dices al otro que su tiempo también vale.
+x90|R|¿Verdad o mentira?|Quien habla más en una reunión es quien más sabe.|Mentira|Verdad|Hablar mucho no es saber. Una idea clara pesa más.
+x91|M|¿Verdad o mentira?|Dormir ayuda a fijar lo que aprendiste.|Verdad|Mentira|Mientras duermes, el cerebro refuerza lo del día.
+x92|M|¿Verdad o mentira?|Solo usamos el 10 % del cerebro.|Mentira|Verdad|Es un mito. Usamos todas las zonas, aunque no todas a la vez.
+x93|M|¿Verdad o mentira?|Una imagen absurda se recuerda mejor que una normal.|Verdad|Mentira|Lo raro destaca. Úsalo para nombres y listas.
+x94|M|¿Verdad o mentira?|Agrupar los números en bloques ayuda a recordarlos.|Verdad|Mentira|48-20-19 son tres datos; 482019 son seis.
+x95|M|¿Verdad o mentira?|Estudiar mirando mensajes no afecta lo que aprendes.|Mentira|Verdad|Cada salto te quita atención, y sin atención no hay recuerdo.
+x96|M|¿Verdad o mentira?|Explicarle algo a otro te ayuda a aprenderlo.|Verdad|Mentira|Al explicarlo descubres lo que todavía no entiendes.
+x97|M|¿Verdad o mentira?|Si algo te cuesta recordarlo, es que no lo estás aprendiendo.|Mentira|Verdad|Ese esfuerzo es justo lo que lo graba.
+x98|L|¿Verdad o mentira?|Subrayar casi toda la página ayuda a entender.|Mentira|Verdad|Si todo está subrayado, nada destaca. Escoge una idea por página.
+x99|L|¿Verdad o mentira?|Un texto bien escrito siempre dice la verdad.|Mentira|Verdad|Mira qué pruebas da y quién gana si le crees.
+x100|L|¿Verdad o mentira?|Diez minutos de lectura al día suman unas 60 horas al año.|Verdad|Mentira|10 minutos por 365 días son casi 61 horas.
+x101|L|¿Verdad o mentira?|Resumir con tus palabras muestra si entendiste.|Verdad|Mentira|Si no te sale el resumen, relee solo esa parte.
+x102|L|¿Verdad o mentira?|Es mejor empezar a hacer algo antes de leer todas las instrucciones.|Mentira|Verdad|El aviso importante puede estar en el último paso.

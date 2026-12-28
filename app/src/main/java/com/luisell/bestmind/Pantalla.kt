@@ -37,8 +37,13 @@ class Pantalla(private val c: Context, override val progreso: Progreso) : Anfitr
     private val nivel: TextView
     private val barraNivel: Avance
 
+    private var partida: Partida? = null
+    private var puestoVisto = 0
+
     init {
         progreso.prepararHoy()
+        if (progreso.revisarLiga() != null) raiz.post { abrirArena() }
+        puestoVisto = progreso.puesto
         voz.alCambiar = { si -> raiz.post { adaptador.cada { (it as? PaginaDato)?.pintarVoz(si && it.t.id == progreso.plan.getOrNull(activa)?.id) } } }
         pager = ViewPager2(c).apply {
             orientation = ViewPager2.ORIENTATION_VERTICAL
@@ -65,9 +70,13 @@ class Pantalla(private val c: Context, override val progreso: Progreso) : Anfitr
         puntos = texto(c, "", 15f, 0xD9FFF6EC.toInt(), MEDIA)
         fila.addView(racha)
         nivel = texto(c, "", 15f, CREMA, MEDIA); barraNivel = Avance(c)
-        fila.addView(nivel, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = raiz.dp(16) })
-        fila.addView(barraNivel, LinearLayout.LayoutParams(raiz.dp(58), raiz.dp(6)).apply { marginStart = raiz.dp(8) })
-        fila.addView(puntos, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = raiz.dp(12) })
+        fila.addView(nivel, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = raiz.dp(12) })
+        fila.addView(barraNivel, LinearLayout.LayoutParams(raiz.dp(36), raiz.dp(6)).apply { marginStart = raiz.dp(7) })
+        fila.addView(puntos, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = raiz.dp(10) })
+        puntos.maxLines = 1; nivel.maxLines = 1
+        val copa = ImageView(c).apply { setImageDrawable(icono(R.drawable.ic_copa, Tema.VOCABULARIO.acento, 24)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "Arena" }
+        copa.alTocar { abrirArena() }
+        fila.addView(copa, raiz.dp(48), raiz.dp(48))
         val perfil = ImageView(c).apply { setImageDrawable(icono(R.drawable.ic_perfil, CREMA)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "Mi espacio" }
         perfil.alTocar { abrirEspacio() }
         fila.addView(perfil, raiz.dp(48), raiz.dp(48))
@@ -95,22 +104,28 @@ class Pantalla(private val c: Context, override val progreso: Progreso) : Anfitr
         pager.setCurrentItem(activa, false)
         refrescar(); pager.post { encender() }
     }
-    private fun encender() = adaptador.vivos.forEach { it.poner(visible && hojas.isEmpty() && it.pos == activa) }
+    private fun encender() = adaptador.vivos.forEach { it.poner(visible && hojas.isEmpty() && partida == null && it.pos == activa) }
 
     override fun refrescar() {
         val meta = progreso.plan.indexOfFirst { it.tipo == 'F' }
         avance.llenar(if (meta <= 0) 1f else (activa / meta.toFloat()).coerceAtMost(1f))
         val n = progreso.nivel
         nivel.text = "Nivel $n"; barraNivel.llenar(progreso.avanceNivel)
-        if (n > nivelVisto) subirNivel(n)
-        nivelVisto = n
+        // Durante una partida se espera al final para celebrar
+        if (partida == null) {
+            if (n > nivelVisto) subirNivel(n)
+            nivelVisto = n
+            val pu = progreso.puesto
+            if (pu < puestoVisto) avisar("Subiste al puesto $pu de la liga")
+            puestoVisto = pu
+        }
         racha.text = "${progreso.racha}"; racha.contentDescription = "Racha: ${progreso.racha}"
         puntos.text = "${progreso.puntos}"; puntos.contentDescription = "${progreso.puntos} puntos"
     }
-    fun alMostrar() { visible = true; if (progreso.prepararHoy()) recargar(0) else encender() }
+    fun alMostrar() { visible = true; if (progreso.revisarLiga() != null) { puestoVisto = progreso.puesto; abrirArena() }; if (progreso.prepararHoy()) recargar(0) else encender() }
     fun alOcultar() { visible = false; encender(); voz.callar() }
     /** Cierra el panel abierto. Devuelve false si no había ninguno. */
-    fun atras(): Boolean { hojas.lastOrNull()?.cerrar() ?: return false; return true }
+    fun atras(): Boolean { partida?.let { it.cerrar(); quitarPartida(); return true }; hojas.lastOrNull()?.cerrar() ?: return false; return true }
 
     override fun acierto(desde: View, color: Int) {
         val l = IntArray(2); val r = IntArray(2); desde.getLocationInWindow(l); raiz.getLocationInWindow(r)
@@ -164,6 +179,104 @@ class Pantalla(private val c: Context, override val progreso: Progreso) : Anfitr
         fun quitar() { v.animate().alpha(0f).setDuration(250).withEndAction { raiz.removeView(v) }.start() }
         v.setOnClickListener { quitar() }
         raiz.postDelayed({ quitar() }, 1900)
+    }
+
+    /** Aviso corto que baja desde arriba. */
+    private fun avisar(t: String) {
+        val v = texto(c, t, 15.5f, Tema.VOCABULARIO.abajo, MEDIA).apply { gravity = Gravity.CENTER; fondo(Tema.VOCABULARIO.acento, 22f); setPadding(dp(20), dp(11), dp(20), dp(12)) }
+        raiz.addView(v, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = margenArriba + raiz.dp(72) })
+        v.alpha = 0f; v.translationY = -raiz.dp(50f)
+        v.animate().alpha(1f).translationY(0f).setDuration(350).setInterpolator(REBOTE).start()
+        raiz.postDelayed({ v.animate().alpha(0f).translationY(-raiz.dp(50f)).setDuration(300).withEndAction { raiz.removeView(v) }.start() }, 2200)
+    }
+
+    // ---------------- Arena ----------------
+    private fun jugar(modo: Modo, rival: Rival? = null, semilla: Int = 0, amigo: Int? = null) {
+        hojas.toList().forEach { it.cerrar() }
+        partida?.let { it.cerrar(); raiz.removeView(it) }
+        voz.callar()
+        val p = Partida(c, this, modo, rival, semilla, amigo, { v -> if (modo == Modo.DUELO) jugar(modo, v.siguiente()) else jugar(modo) }, ::quitarPartida)
+        partida = p
+        raiz.addView(p, raiz.indexOfChild(chispas), FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        p.alpha = 0f; p.animate().alpha(1f).setDuration(250).start()
+        encender()
+    }
+    private fun quitarPartida() {
+        val p = partida ?: return
+        partida = null
+        p.animate().alpha(0f).setDuration(200).withEndAction { raiz.removeView(p) }.start()
+        // Las invitaciones que quedan en el feed muestran al rival que toca ahora
+        progreso.plan.forEachIndexed { i, x -> if (x.tipo == 'V') adaptador.notifyItemChanged(i) }
+        refrescar(); raiz.post { encender() }
+    }
+    override fun duelo() = jugar(Modo.DUELO, Arena.rivales[progreso.rivalActual])
+    override fun contrarreloj() = jugar(Modo.CONTRARRELOJ)
+    override fun compartir(codigo: String, puntos: Int) {
+        val t = "Te reto en BestMind. Hice $puntos puntos en ${Arena.RONDAS_RETO} preguntas, ¿me ganas?\n\nCódigo: $codigo\n\nEn la app toca la copa y escribe el código.\nDescarga (Android): https://github.com/Brody5xx/BestMind/releases/download/ultima-version/BestMind.apk"
+        try { c.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, t), "Enviar reto")) }
+        catch (e: android.content.ActivityNotFoundException) { android.widget.Toast.makeText(c, "Código: $codigo", android.widget.Toast.LENGTH_LONG).show() }
+    }
+
+    fun abrirArena() {
+        val cierre = progreso.ultimoCierre
+        hoja("Arena", 0xFF15122B.toInt()) { l ->
+            val gris = 0xB3FFF6EC.toInt(); val col = Tema.ENGANOS.acento
+            fun titulo(t: String, arriba: Int = 28) = l.sumar(texto(c, t, 19f, CREMA, SERIF), arriba = arriba)
+            fun boton(t: String, fuerte: Boolean, f: () -> Unit) = texto(c, t, 16f, if (fuerte) Tema.ENGANOS.abajo else CREMA, MEDIA).apply { gravity = Gravity.CENTER; isClickable = true; minHeight = dp(54); fondo(if (fuerte) col else 0x24FFFFFF, 18f); alTocar(f) }
+            if (cierre != null) {
+                val txt = "Quedaste en el puesto ${cierre.puesto}. " + when { cierre.ahora > cierre.antes -> "¡Subes a ${Arena.divisiones[cierre.ahora]}!"; cierre.ahora < cierre.antes -> "Bajas a ${Arena.divisiones[cierre.ahora]}. Esta semana la recuperas."; else -> "Sigues en ${Arena.divisiones[cierre.ahora]}." }
+                val v = texto(c, txt, 16.5f, CREMA, MEDIA).apply { fondo(conAlfa(Arena.coloresDivision[cierre.ahora], 50), 16f, Arena.coloresDivision[cierre.ahora]); setPadding(dp(16), dp(13), dp(16), dp(14)) }
+                l.sumar(v, arriba = 4); progreso.ultimoCierre = null
+                if (cierre.ahora > cierre.antes) { sonido.nivel(); raiz.post { chispas.lanzar(raiz.width / 2f, raiz.height * 0.3f, Arena.coloresDivision[cierre.ahora], 80) } }
+            }
+
+            val r = Arena.rivales[progreso.rivalActual]
+            titulo("Duelos", if (cierre != null) 20 else 4)
+            val f = LinearLayout(c).apply { gravity = Gravity.CENTER_VERTICAL }
+            f.addView(Cara(c, r.color, r.num), raiz.dp(76), raiz.dp(76))
+            val d = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+            d.sumar(texto(c, "${r.nombre}, ${r.apodo}", 17f, CREMA, MEDIA)); d.sumar(texto(c, "Rival ${r.num + 1} de 10. Has ganado ${progreso.duelosGanados} de ${progreso.duelosJugados} duelos.", 15f, gris), arriba = 2)
+            f.addView(d, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = raiz.dp(12) })
+            l.sumar(f, arriba = 6); l.sumar(boton("Retar a ${r.nombre}", true) { duelo() }, arriba = 10)
+
+            titulo("Contrarreloj")
+            l.sumar(texto(c, if (progreso.recordTiempo > 0) "Tu récord: ${progreso.recordTiempo} puntos en 60 segundos." else "¿Cuántas aciertas en 60 segundos? Todavía no tienes récord.", 15f, gris), arriba = 3)
+            l.sumar(boton("Jugar contra el reloj", false) { contrarreloj() }, arriba = 10)
+
+            titulo("Reta a un amigo")
+            l.sumar(texto(c, "Los dos responden las mismas preguntas. Juega tú primero y envíale el código, o escribe el que te mandó.", 15f, gris), arriba = 3)
+            l.sumar(boton("Crear un reto", false) { jugar(Modo.RETO, semilla = java.util.Random().nextInt(Arena.SEMILLAS)) }, arriba = 10)
+            val fc = LinearLayout(c)
+            val campo = android.widget.EditText(c).apply {
+                hint = "Código"; textSize = 17f; setTextColor(CREMA); setHintTextColor(0x80FFF6EC.toInt()); isSingleLine = true
+                inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                fondo(0x14FFFFFF, 18f, 0x40FFFFFF); setPadding(dp(16), 0, dp(16), 0); defaultFocusHighlightEnabled = false
+            }
+            val error = texto(c, "", 14.5f, 0xFFFF9A9A.toInt())
+            fc.addView(campo, LinearLayout.LayoutParams(0, raiz.dp(54), 1f))
+            fc.addView(boton("Entrar", false) {
+                val x = Arena.leer(campo.text.toString(), progreso.extra.rapidas.size)
+                if (x == null) error.text = "Ese código no es válido. Revísalo, y que los dos tengan la última versión de la app."
+                else {
+                    (c.getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)?.hideSoftInputFromWindow(campo.windowToken, 0)
+                    jugar(Modo.RETO, semilla = x.first, amigo = x.second)
+                }
+            }, LinearLayout.LayoutParams(raiz.dp(100), raiz.dp(54)).apply { marginStart = raiz.dp(8) })
+            l.sumar(fc, arriba = 8); l.sumar(error, arriba = 4)
+
+            val dv = progreso.division; val dc = Arena.coloresDivision[dv]
+            titulo("Liga ${Arena.divisiones[dv]}", 20)
+            val dias = progreso.diasLiga
+            l.sumar(texto(c, "${if (dias == 1) "Termina hoy" else "Quedan $dias días"}. Los 3 primeros suben" + (if (dv > 0) " y los 3 últimos bajan." else ".") + " Todos tus puntos cuentan.", 15f, gris), arriba = 3)
+            progreso.tablaLiga().forEachIndexed { i, x ->
+                val fl = LinearLayout(c).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), dp(7), dp(16), dp(7)); if (x.yo) fondo(conAlfa(dc, 60), 14f, dc) }
+                fl.addView(texto(c, "${i + 1}", 16f, if (i < 3) dc else gris, SERIF).apply { gravity = Gravity.CENTER }, raiz.dp(30), WRAP_CONTENT)
+                fl.addView(texto(c, x.nombre, 16f, CREMA, if (x.yo) MEDIA else null), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = raiz.dp(10) })
+                fl.addView(texto(c, "${x.puntos}", 16f, if (x.yo) CREMA else gris, MEDIA))
+                l.sumar(fl, arriba = if (i == 0) 10 else 2)
+            }
+            l.sumar(texto(c, "Los rivales y los jugadores de la liga son personajes de la app. Para competir con gente de verdad, reta a un amigo.", 14f, 0x99FFF6EC.toInt()), arriba = 14)
+        }
     }
 
     // ---------------- Paneles ----------------
@@ -290,7 +403,7 @@ class Pantalla(private val c: Context, override val progreso: Progreso) : Anfitr
         l.sumar(vz, arriba = 8)
 
         titulo("Cómo funciona")
-        l.sumar(texto(c, "1. Desliza hacia arriba: hay juegos, chats, trucos y cofres mezclados.\n2. Si aciertas varias seguidas haces combo y ganas hasta 25 puntos por jugada.\n3. En los trucos, toca para avanzar. Si lo vas a practicar, toca \"Lo voy a hacer\" y al día siguiente te pregunto.\n4. Los cofres traen puntos o frases para usar en tu vida.\n5. La barra de arriba es tu meta del día. Al llenarla sumas un día a tu racha, y puedes seguir si quieres.", 15.5f, gris).apply { setLineSpacing(0f, 1.35f) }, arriba = 6)
+        l.sumar(texto(c, "1. Desliza hacia arriba: hay juegos, chats, trucos y cofres mezclados.\n2. Si aciertas varias seguidas haces combo y ganas hasta 25 puntos por jugada.\n3. En los trucos, toca para avanzar. Si lo vas a practicar, toca \"Lo voy a hacer\" y al día siguiente te pregunto.\n4. Los cofres traen puntos o frases para usar en tu vida.\n5. La barra de arriba es tu meta del día. Al llenarla sumas un día a tu racha, y puedes seguir si quieres.\n6. En la copa está la Arena: duelos, contrarreloj, retos con código y la liga de la semana.", 15.5f, gris).apply { setLineSpacing(0f, 1.35f) }, arriba = 6)
         l.sumar(texto(c, "Developer: Luisell Peña Rodríguez", 13f, 0x80FFF6EC.toInt()), arriba = 26)
     }
     private fun ficha(n: String) = texto(c, n, 15.5f, CREMA, MEDIA).apply { gravity = Gravity.CENTER; minHeight = dp(50); setPadding(dp(8), dp(8), dp(8), dp(8)); isClickable = true }
@@ -318,6 +431,7 @@ class Pantalla(private val c: Context, override val progreso: Progreso) : Anfitr
                 'X' -> progreso.extra.let { e -> PaginaRapida(h.marco.context, this@Pantalla, i, e.rapidas.first { it.id == pg.id }) }
                 'B' -> progreso.extra.let { e -> PaginaLectura(h.marco.context, this@Pantalla, i, e.lecturas.first { it.id == pg.id }) }
                 'G' -> PaginaMemoria(h.marco.context, this@Pantalla, i)
+                'V' -> PaginaDuelo(h.marco.context, this@Pantalla)
                 'S' -> PaginaCofre(h.marco.context, this@Pantalla, i)
                 'M' -> PaginaMision(h.marco.context, this@Pantalla, progreso.porId.getValue(pg.id))
                 'R' -> PaginaReto(h.marco.context, this@Pantalla, progreso.porId.getValue(pg.id), i)

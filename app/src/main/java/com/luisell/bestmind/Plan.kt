@@ -35,7 +35,7 @@ object Plan {
     }
 
     /** Entre tarjeta y tarjeta van dos juegos, siempre distintos al anterior. */
-    private const val RUEDA = "CXGXBXCGXB"
+    private const val RUEDA = "CXGXVXBXCGXVCXGB"
 
     /**
      * Arma el feed. [juego] da el siguiente juego de cada tipo; [turno] es por dónde va la rueda.
