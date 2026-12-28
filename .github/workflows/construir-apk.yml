@@ -1,5 +1,5 @@
 # Construye Best-Mind (APK) gratis en GitHub.
-# El APK queda siempre en: https://github.com/Brody5xx/Best-Mind/releases/download/ultima-version/BestMind.apk
+# El APK queda siempre en: https://github.com/Brody5xx/BestMind/releases/download/ultima-version/BestMind.apk
 name: Construir APK
 
 on:
