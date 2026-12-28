@@ -17,12 +17,20 @@ class PlanTest {
         assertEquals(vistas.take(6), Plan.elegir(todas, temas, vistas, emptySet(), 6).map { it.id })
     }
     @Test fun pocosTemas() = assertEquals(8, Plan.elegir(todas, setOf(Tema.RESPETO), emptyList(), emptySet(), 20).size)
-    @Test fun retos() {
-        val d = Plan.elegir(todas, temas, emptyList(), emptySet(), 6)
-        assertEquals(5, d.take(5).map { it.tema }.toSet().size)
-        val p = Plan.armar(d, listOf("m08", "v08", "r08"))
-        assertEquals('F', p.last().tipo); assertEquals(5, p.count { it.tipo == 'R' })
-        p.forEachIndexed { i, x -> if (x.tipo == 'R' && x.id in d.map { it.id }) assertTrue(p.take(i).contains(Pagina('D', x.id))) }
+    @Test fun feed() {
+        repeat(200) { s ->
+            val d = Plan.elegir(todas, temas, emptyList(), emptySet(), 5); var n = 0
+            val p = Plan.armar(d, listOf("m08", "v08"), true, java.util.Random(s.toLong()), s) { Pagina(it, "${n++}") }
+            assertEquals('F', p.last().tipo); assertEquals(5, p.count { it.tipo == 'D' }); assertTrue(p.any { it.tipo == 'S' }); assertTrue(p.first().tipo in "CXGB")
+            p.zipWithNext { a, b -> assertNotEquals(a.tipo, b.tipo) }
+            p.forEachIndexed { i, x -> if (x.tipo == 'R' && x.id in d.map { it.id }) assertTrue(p.take(i).contains(Pagina('D', x.id))) }
+        }
+    }
+    @Test fun extra() {
+        val e = Extra { File("src/main/assets/$it").readText() }
+        assertEquals(60, e.palabras.toSet().size)
+        (e.chats.map { it.opciones } + e.rapidas.map { it.opciones } + e.lecturas.map { it.opciones }).forEach { assertEquals(it.size, it.toSet().size) }
+        assertEquals(24, e.frases.map { it.id }.toSet().size)
     }
     @Test fun repaso() {
         var r = Plan.trasAcierto(null, 100); assertEquals(Repaso(1, 101), r)

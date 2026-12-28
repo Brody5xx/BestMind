@@ -46,6 +46,8 @@ fun View.alTocar(accion: () -> Unit) {
 class Fondo(c: Context) : View(c) {
     var tema = Tema.MEMORIA
         set(v) { field = v; preparar(); invalidate() }
+    /** Sin dibujo, solo el color. */
+    var oculto = false
     /** Altura donde empieza el texto. */
     var textoDesde = 0f
         set(v) { if (v != field) { field = v; invalidate() } }
@@ -88,7 +90,7 @@ class Fondo(c: Context) : View(c) {
         // El dibujo empieza debajo de la barra de arriba y se apaga donde empieza el texto
         val alto = h - dp(64f)
         cv.save(); cv.translate(0f, dp(64f))
-        when (tema) {
+        if (!oculto) when (tema) {
             Tema.MEMORIA -> neuronas(cv, w, alto)
             Tema.VOCABULARIO -> letras(cv, w, alto)
             Tema.LECTURA -> paginas(cv, w, alto)
@@ -96,7 +98,7 @@ class Fondo(c: Context) : View(c) {
             Tema.RESPETO -> montanas(cv, w, alto)
         }
         cv.restore()
-        if (textoDesde > 0) {
+        if (textoDesde > 0 && !oculto) {
             cv.save(); cv.translate(0f, textoDesde - dp(80f))
             cv.drawRect(0f, 0f, w, h, sombra); cv.restore()
         }
@@ -246,6 +248,12 @@ class Avance(c: Context) : View(c) {
     fun poner(posicion: Int, cuantas: Int) {
         total = max(1, cuantas); anim?.cancel()
         anim = ValueAnimator.ofFloat(pos, posicion + 1f).apply { duration = 350; interpolator = SUAVE; addUpdateListener { pos = it.animatedValue as Float; invalidate() }; start() }
+    }
+    /** Una sola barra continua, de 0 a 1. */
+    fun llenar(f: Float) {
+        total = 1; anim?.cancel()
+        if (f < pos) pos = 0f
+        anim = ValueAnimator.ofFloat(pos, f).apply { duration = 500; interpolator = SUAVE; addUpdateListener { pos = it.animatedValue as Float; invalidate() }; start() }
     }
     override fun onDraw(cv: Canvas) {
         val hueco = dp(if (total > 24) 1.5f else 3f); val an = (width - hueco * (total - 1)) / total; val r = height / 2f

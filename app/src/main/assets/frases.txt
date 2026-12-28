@@ -1,0 +1,25 @@
+# id|rareza|para cuándo|frase
+f01|1|Para decir que no|"Gracias por pensar en mí, pero esta vez no puedo".
+f02|1|Cuando no sabes la respuesta|"No quiero darle un dato equivocado. Lo confirmo y le escribo hoy".
+f03|1|Cuando te apuran|"No decido con prisa. Mañana te respondo".
+f04|1|Para entender mejor|"¿Me lo explicas con un ejemplo?".
+f05|1|Cuando te equivocas|"Fue mi error. Esto es lo que ya hice para corregirlo".
+f06|1|Para cerrar un acuerdo|"Entonces quedamos en esto. ¿Correcto?".
+f07|1|Cuando te critican|"¿Me das un caso concreto para entenderlo?".
+f08|1|Para pedir algo|"¿Me lo envías antes del jueves? Lo necesito para avanzar".
+f09|1|Para escuchar bien|"¿Quieres ideas, o quieres que te escuche?".
+f10|1|Cuando algo te molesta|"Cuando pasó esto, me sentí mal. La próxima vez prefiero que me avises".
+f11|1|Para empezar un reporte|"Le informo el estado del trabajo: qué se hizo, qué falta y para cuándo".
+f12|1|Para agradecer de verdad|"Gracias por quedarte ayer. Sin eso no terminábamos".
+f13|2|Cuando te interrumpen|"Termino esta idea y te escucho".
+f14|2|Ante una broma pesada|"¿Qué quieres decir con eso?".
+f15|2|Cuando te hacen sentir culpable|"Te lo agradezco, y aun así no puedo".
+f16|2|Para no estar de acuerdo sin pelear|"Lo veo distinto. ¿Te cuento por qué?".
+f17|2|Para negociar un precio|"¿Qué puedes hacer para que cerremos hoy?".
+f18|2|Cuando la discusión sube de tono|"Esto me importa. Sigamos en diez minutos, con calma".
+f19|2|Cuando cambian un acuerdo|"Yo lo recuerdo distinto. Revisemos lo que escribimos".
+f20|2|Para pedir un aumento|"Este año logré estas tres cosas. Quisiera hablar de mi salario".
+f21|3|La pregunta que desarma una estafa|"Perfecto. Cuelgo y los llamo yo al número oficial".
+f22|3|El no más elegante|"Si te digo que sí, te quedaría mal. Prefiero decirte que no ahora".
+f23|3|Para que confíen en ti|"Todavía no lo sé. Pero sé quién lo sabe, y hoy te lo consigo".
+f24|3|Para ti, cuando dudes|"No tengo que hacerlo perfecto. Tengo que hacerlo hoy".

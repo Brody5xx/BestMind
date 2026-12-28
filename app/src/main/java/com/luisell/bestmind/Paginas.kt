@@ -37,9 +37,12 @@ interface Anfitrion {
     val margenAbajo: Int
     val margenArriba: Int
     fun masProfundo(t: Tarjeta)
+    val sonido: Sonido
+    /** Registra un juego y celebra: puntos, combo, chispas y sonido. */
+    fun jugado(pos: Int, opcion: Int, desde: View, color: Int, tarjeta: String? = null)
+    fun premio(desde: View, color: Int, rareza: Int)
     fun acierto(desde: View, color: Int)
     fun refrescar()
-    fun tresMas()
     fun abrirEspacio()
 }
 
@@ -49,6 +52,7 @@ abstract class PaginaVista(c: Context, val a: Anfitrion) : FrameLayout(c) {
     /** Pantallas bajitas o con letra grande usan un tamaño menor para que nada se corte. */
     protected val chica = resources.configuration.let { it.screenHeightDp / it.fontScale < 700 }
     init {
+        defaultFocusHighlightEnabled = false
         addView(fondo, LayoutParams(MATCH_PARENT, MATCH_PARENT))
         addView(caja, LayoutParams(MATCH_PARENT, MATCH_PARENT))
         margenes()
@@ -197,7 +201,7 @@ class PaginaMision(c: Context, a: Anfitrion, private val t: Tarjeta) : PaginaVis
         caja.sumar(texto(c, "¿Lo hiciste?", if (chica) 32f else 40f, CREMA, SERIF), arriba = 14)
         caja.sumar(texto(c, t.hoy, if (chica) 17.5f else 20f).apply { setLineSpacing(0f, 1.25f) }, arriba = 12)
         caja.sumar(si, arriba = 24); caja.sumar(no, arriba = 10); caja.sumar(nota, arriba = 18)
-        si.alTocar { a.progreso.cumplirMision(t.id); a.acierto(si, t.tema.acento); hecho(); a.refrescar() }
+        si.alTocar { a.progreso.cumplirMision(t.id); a.acierto(si, t.tema.acento); a.sonido.premio(1); hecho(); a.refrescar() }
         no.alTocar { nota.text = "No pasa nada. Sigue en tu lista: hoy puede ser." }
         if (t.id !in a.progreso.misiones) hecho()
     }
@@ -236,20 +240,16 @@ class PaginaReto(c: Context, a: Anfitrion, val t: Tarjeta, private val pos: Int)
 
     private fun elegir(op: Int, b: View) {
         if (a.progreso.respuestaHoy(pos) != null) return
-        a.progreso.responder(pos, t.id, op)
+        a.jugado(pos, op, b, t.tema.acento, t.id)
         pintar(op)
         cierre.alpha = 0f; cierre.animate().alpha(1f).setDuration(450).setStartDelay(200).start()
-        if (op == 0) {
-            b.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); a.acierto(b, t.tema.acento)
-        } else {
-            b.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        if (op != 0) {
             ValueAnimator.ofFloat(0f, 1f).apply {
                 duration = 380
                 addUpdateListener { val f = it.animatedValue as Float; b.translationX = dp(9f) * kotlin.math.sin(f * 19f) * (1 - f) }
                 start()
             }
         }
-        a.refrescar()
     }
 
     private fun pintar(op: Int) {
@@ -274,9 +274,8 @@ class PaginaFinal(c: Context, a: Anfitrion) : PaginaVista(c, a) {
     init {
         fondo.tema = Tema.RESPETO
         caja.sumar(titulo); caja.sumar(cifras, arriba = 22); caja.sumar(detalle, arriba = 20)
-        val mas = accion("Tres tarjetas más", true); mas.alTocar { a.tresMas() }
-        val ver = accion("Ver mi progreso", false); ver.alTocar { a.abrirEspacio() }
-        caja.sumar(mas, arriba = 26); caja.sumar(ver, arriba = 10)
+        val ver = accion("Ver mi progreso", true); ver.alTocar { a.abrirEspacio() }
+        caja.sumar(ver, arriba = 26); caja.sumar(texto(c, "Desliza si quieres seguir jugando", 15f, Tema.RESPETO.acento, MEDIA).apply { gravity = Gravity.CENTER }, arriba = 16)
         llenar(false)
     }
     private fun accion(n: String, fuerte: Boolean) = texto(context, n, 16.5f, if (fuerte) Tema.RESPETO.abajo else CREMA, MEDIA).apply {
@@ -292,10 +291,11 @@ class PaginaFinal(c: Context, a: Anfitrion) : PaginaVista(c, a) {
     private fun llenar(anim: Boolean) {
         val p = a.progreso
         val vistas = p.plan.count { it.tipo == 'D' && it.id in p.destapadasHoy }
-        val minimo = (minOf(p.meta, p.datosHoy) + 1) / 2
-        val completo = vistas >= minimo
+        val hechas = vistas + p.retosHoy
+        val minimo = (p.plan.indexOfFirst { it.tipo == 'F' } + 1) / 2
+        val completo = hechas >= minimo
         if (anim && completo) p.completarDia()
-        titulo.text = if (completo) "Listo por hoy" else "Casi, casi"
+        titulo.text = if (completo) "Meta cumplida" else "Casi, casi"
         cifras.removeAllViews()
         cifra(vistas, if (vistas == 1) "truco nuevo" else "trucos vistos", anim)
         cifra(p.aciertosHoy, "de ${p.retosHoy} retos", anim)
@@ -305,7 +305,7 @@ class PaginaFinal(c: Context, a: Anfitrion) : PaginaVista(c, a) {
             1 -> "Tienes una misión pendiente. Practicarla hoy vale más que ver diez tarjetas."
             else -> "Tienes $m misiones pendientes. Con hacer una hoy ya ganaste el día."
         }
-        else "Te saltaste varias. Vuelve atrás y termina al menos ${minimo - vistas} más para sumar el día."
+        else "Te saltaste varias páginas. Vuelve atrás y juega al menos ${minimo - hechas} más para sumar el día."
     }
     override fun entrar() { llenar(true); a.refrescar() }
 }

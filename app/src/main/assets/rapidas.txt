@@ -1,0 +1,33 @@
+# id|tema|tipo|frase|correcta|incorrecta|explicación
+x01|M|¿Verdad o mentira?|Releer muchas veces es la mejor forma de memorizar.|Mentira|Verdad|Funciona mejor cerrar el libro e intentar recordarlo.
+x02|M|¿Verdad o mentira?|Decir algo en voz alta ayuda a recordarlo.|Verdad|Mentira|Hablar te obliga a prestar atención y lo hace distinto del resto.
+x03|M|¿Verdad o mentira?|Estudiar un poco cada día gana a estudiar todo en una noche.|Verdad|Mentira|El mismo tiempo repartido en días dura mucho más en la memoria.
+x04|M|¿Verdad o mentira?|Tus recuerdos son como un video grabado.|Mentira|Verdad|Se reconstruyen cada vez, y pueden cambiar. Lo importante, anótalo.
+x05|L|¿Verdad o mentira?|Es malo dejar un libro a la mitad.|Mentira|Verdad|Dejar uno aburrido te deja tiempo para uno que sí te guste.
+x06|L|¿Verdad o mentira?|Mirar los subtítulos antes de leer ayuda a entender.|Verdad|Mentira|Es como ver el mapa antes de salir.
+x07|L|¿Verdad o mentira?|Hay que buscar cada palabra que no conoces.|Mentira|Verdad|Adivina, márcala y sigue. Busca solo las que se repiten.
+x08|R|¿Verdad o mentira?|Pedir perdón rápido te hace ver débil.|Mentira|Verdad|Admitir un error y arreglarlo suele aumentar la confianza.
+x09|R|¿Verdad o mentira?|Quien siempre dice que sí se gana más respeto.|Mentira|Verdad|Se gana más cumpliendo lo que prometes, aunque sea poco.
+x10|R|¿Verdad o mentira?|Hablar mal de otros puede dañar cómo te ven a ti.|Verdad|Mentira|En experimentos, lo que dices de otros se te pega a ti.
+x11|E|¿Verdad o mentira?|Reconocer la voz de alguien ya basta para confiar.|Mentira|Verdad|Hoy se puede copiar una voz. Cuelga y llama tú.
+x12|E|¿Verdad o mentira?|A las personas inteligentes no las estafan.|Mentira|Verdad|Las estafas atacan la prisa y el miedo, no la inteligencia.
+x13|E|¿Estafa o normal?|"Pague su multa con tarjetas de regalo".|Estafa|Normal|Ninguna oficina seria cobra con tarjetas de regalo.
+x14|E|¿Estafa o normal?|"Su pedido salió hoy. Revíselo en la app cuando quiera".|Normal|Estafa|No hay prisa, ni enlace raro, ni piden datos.
+x15|E|¿Estafa o normal?|"Trabajo desde casa: gane 500 al día. Solo pague su registro".|Estafa|Normal|Un trabajo de verdad te paga a ti, no al revés.
+x16|E|¿Estafa o normal?|"Soy de soporte. Instale esta app para que yo controle su teléfono".|Estafa|Normal|Con esa app pueden ver y mover todo, hasta tu banco.
+x17|E|¿Estafa o normal?|"Su cita es el martes a las 9. Responda SÍ para confirmar".|Normal|Estafa|Normal si tú pediste esa cita. No pide dinero ni datos.
+x18|E|¿Estafa o normal?|"Invierta 100 y reciba 1.000 garantizados en una semana".|Estafa|Normal|Ganancia grande, rápida y garantizada: no existe.
+x19|V|Dilo mejor|"Arreglé el error".|Subsané el error|Hice bien el error|Subsanar: corregir un error o reparar un daño.
+x20|V|Dilo mejor|"Hay que juntar los datos".|Hay que recabar los datos|Hay que recaer los datos|Recabar: conseguir o reunir información.
+x21|V|Dilo mejor|"Te lo cuento con todos los detalles".|De forma pormenorizada|De forma escueta|Pormenorizado: con detalle. Escueto es lo contrario.
+x22|V|Dilo mejor|"Fue mejorando poco a poco".|Mejoró paulatinamente|Mejoró puntualmente|Paulatino: que avanza despacio y por pasos.
+x23|V|Dilo mejor|"Para que vaya más rápido el trámite".|Para agilizar el trámite|Para agitar el trámite|Agilizar: dar rapidez a un proceso.
+x24|V|Dilo mejor|"Podemos hacerlo sin ese paso".|Podemos prescindir de ese paso|Podemos presidir ese paso|Prescindir de algo: dejarlo fuera porque no hace falta.
+x25|V|Dilo mejor|"Es la persona perfecta para eso".|Es la persona idónea|Es la persona ociosa|Idóneo: justo lo que se necesita.
+x26|V|Dilo mejor|"Todavía no sabemos bien la causa".|Falta esclarecer la causa|Falta aclamar la causa|Esclarecer: poner en claro algo dudoso.
+x27|V|Dilo mejor|"Te digo cuando sepa".|Le confirmo en cuanto tenga la información|Luego le digo, ahí vemos|La primera suena a compromiso; la segunda, a excusa.
+x28|V|Dilo mejor|"No me dio tiempo".|No alcancé a terminarlo; lo entrego mañana|Es que hubo muchas cosas|Di qué falta y cuándo estará. Las excusas no ayudan.
+x29|R|¿Qué suena más seguro?|Te interrumpen mientras hablas.|"Termino la idea y te escucho"|"Perdón, perdón, sigue tú"|Pones un límite y prometes escuchar.
+x30|R|¿Qué suena más seguro?|Te dan las gracias por tu trabajo.|"Gracias, me alegra que sirviera"|"No fue nada, cualquiera lo hace"|Aceptar un elogio no es presumir. Rechazarlo te quita valor.
+x31|R|¿Qué suena más seguro?|No entendiste lo que te explicaron.|"¿Me lo explicas con un ejemplo?"|"Ajá, sí, entendido"|Preguntar a tiempo evita el error de después.
+x32|R|¿Qué suena más seguro?|Te piden una opinión.|"Yo haría esto, por dos razones"|"No sé, lo que ustedes digan"|Una opinión con razones vale, aunque no la elijan.
